@@ -20,7 +20,7 @@ export default function OnboardingScreen() {
       age: age,
       gender: gender,
     }));
-    router.replace('/(tabs)');
+    router.replace('/shell');
   };
 
   return (

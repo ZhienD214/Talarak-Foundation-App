@@ -12,7 +12,7 @@ export default function GenderSelect() {
   const handleFinish = () => {
     if (selected) {
       setUser({ ...user, gender: selected });
-      router.replace('/(tabs)');
+      router.replace('/shell');
     }
   };
 

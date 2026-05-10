@@ -1,10 +1,13 @@
 import { StyleSheet, View, Text, TouchableOpacity, ScrollView, Pressable } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
+
+import { useShellNav } from './ShellNavContext';
 // FIXED: Path adjusted to match your project structure
 import { ANIMAL_DETAILS, COLORS } from '../src/data'; 
 
 export default function AnimalModal() {
   const { id, distance } = useLocalSearchParams();
+  const { setTab } = useShellNav();
   const animal = ANIMAL_DETAILS[id as keyof typeof ANIMAL_DETAILS];
   
   // Geofencing logic for your demo
@@ -50,7 +53,10 @@ export default function AnimalModal() {
               { backgroundColor: isNear ? COLORS.secondary : '#EEE' }
             ]}
             disabled={!isNear}
-            onPress={() => router.push({ pathname: '/quiz', params: { id } })}
+            onPress={() => {
+              setTab('quiz');
+              router.back();
+            }}
           >
             <Text style={[styles.btnText, { color: isNear ? 'white' : '#999' }]}>
               {isNear ? "Take the Quiz" : "Walk closer to unlock quiz"}

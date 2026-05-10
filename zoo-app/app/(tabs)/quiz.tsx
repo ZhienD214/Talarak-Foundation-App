@@ -1,62 +1,61 @@
 import React, { useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { useUser } from '../../src/UserContext';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
-// 1. DATA DEFINITIONS (Move these OUTSIDE the function)
-const COLORS = {
-  primary: '#2D5A27',
-  secondary: '#4CAF50',
-  background: '#F0F4EF',
-  white: '#FFFFFF',
+import { useShellNav } from '../ShellNavContext';
+
+// 1. DATA DEFINITIONS
+// Keep quiz content local for now; src data does not currently include quiz payload.
+import { ANIMAL_DETAILS, COLORS } from '../../src/data';
+
+type QuizPayload = {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  xpReward: number;
 };
 
-const ANIMAL_DETAILS = {
-  'deer': {
-    name: 'Philippine Spotted Deer',
-    scientific: 'Rusa alfredi',
-    status: 'ENDANGERED',
-    emoji: '🦌',
-    description: 'One of the rarest deer in the world, endemic to Negros and Panay.',
-    quiz: {
-      question: "Which islands are the only remaining natural habitats for this deer?",
-      options: ["Luzon and Cebu", "Negros and Panay", "Samar and Leyte", "Mindanao and Bohol"],
-      correctIndex: 1,
-      xpReward: 150
-    }
+const QUIZ_BY_ANIMAL_ID: Record<string, QuizPayload> = {
+  deer: {
+    question: "Which islands are the only remaining natural habitats for this deer?",
+    options: ["Luzon and Cebu", "Negros and Panay", "Samar and Leyte", "Mindanao and Bohol"],
+    correctIndex: 1,
+    xpReward: 150,
   },
-  'hornbill': {
-    name: 'Southern Rufous Hornbill',
-    scientific: 'Buceros mindanensis',
-    status: 'VULNERABLE',
-    emoji: '🦜',
-    description: 'Known as the "Clock of the Mountains" due to its regular calling times.',
-    quiz: {
-      question: "What is the local name for the Southern Rufous Hornbill?",
-      options: ["Maya", "Pikoy", "Kalaw", "Kulasisi"],
-      correctIndex: 2,
-      xpReward: 100
-    }
+  hornbill: {
+    question: "What is the local name for the Southern Rufous Hornbill?",
+    options: ["Maya", "Pikoy", "Kalaw", "Kulasisi"],
+    correctIndex: 2,
+    xpReward: 100,
   },
-  'pikoy': {
-    name: 'Blue-naped Parrot',
-    scientific: 'Tanygnathus lucionensis',
-    status: 'NEAR THREATENED',
-    emoji: '🐦',
-    description: 'A bright green parrot with a distinct blue patch on its nape.',
-    quiz: {
-      question: "What color is the distinct patch on this parrot's nape (back of the neck)?",
-      options: ["Red", "Blue", "Yellow", "Black"],
-      correctIndex: 1,
-      xpReward: 80
-    }
-  }
+  dove: {
+    question: "What is the distinct feature mentioned in the dove description?",
+    options: ["A bleeding-heart chest patch", "A loud regular calling time", "Blue patch on the nape", "Warts that identify the species"],
+    correctIndex: 0,
+    xpReward: 120,
+  },
+  tarsier: {
+    question: "How far can tarsiers rotate their heads?",
+    options: ["90 degrees", "180 degrees", "360 degrees", "45 degrees"],
+    correctIndex: 1,
+    xpReward: 140,
+  },
+  pikoy: {
+    question: "What color is the distinct patch on this parrot's nape (back of the neck)?",
+    options: ["Red", "Blue", "Yellow", "Black"],
+    correctIndex: 1,
+    xpReward: 80,
+  },
 };
+
+
 
 // 2. THE MAIN COMPONENT
 export default function QuizTab() {
   const { addXP } = useUser();
   const { id } = useLocalSearchParams();
+  const { setTab } = useShellNav();
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
 
   // Safe lookup for the animal data
@@ -64,15 +63,19 @@ export default function QuizTab() {
     ? id 
     : 'deer';
     
-  const animal = ANIMAL_DETAILS[activeId as keyof typeof ANIMAL_DETAILS];
+const quiz = QUIZ_BY_ANIMAL_ID[String(activeId)] ?? QUIZ_BY_ANIMAL_ID.deer;
+
+  // Keep backward-compatible local fallback even if `id` is missing/unknown.
+  const safeQuiz = quiz;
 
   const handleFinish = () => {
-    if (selectedOption === animal.quiz.correctIndex) {
-      addXP(animal.quiz.xpReward);
+    if (!quiz) return;
+    if (selectedOption === quiz.correctIndex) {
+      addXP(quiz.xpReward);
       Alert.alert(
-        "🎉 Level Up!", 
-        `Correct! You earned ${animal.quiz.xpReward} XP.`,
-        [{ text: "Check Profile", onPress: () => router.push('/profile') }]
+        "🎉 Level Up!",
+        `Correct! You earned ${quiz.xpReward} XP.`,
+        [{ text: "Check Profile", onPress: () => setTab('profile') }]
       );
       setSelectedOption(null);
     } else {
@@ -84,14 +87,14 @@ export default function QuizTab() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Discovery Quiz</Text>
-        <Text style={styles.headerSubtitle}>Topic: {animal.name}</Text>
+        <Text style={styles.headerSubtitle}>Topic: {'Discovery'}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.quizCard}>
-          <Text style={styles.questionText}>{animal.quiz.question}</Text>
+          <Text style={styles.questionText}>{quiz.question}</Text>
 
-          {animal.quiz.options.map((option, index) => (
+          {quiz.options.map((option, index) => (
             <TouchableOpacity
               key={index}
               style={[

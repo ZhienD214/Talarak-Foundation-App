@@ -1,4 +1,6 @@
 import React, { createContext, useState, useContext, ReactNode } from 'react';
+import { GAME_CONFIG } from './gameConfig';
+import { calculateLevel, calculateXpProgress, isStreakActive } from './gameUtils';
 
 // 1. Define the shape of our User data
 export type UserData = {
@@ -7,15 +9,29 @@ export type UserData = {
   gender: 'boy' | 'girl' | '';
   xp: number;
   discoveredAnimals: string[];
+  completedQuizzes: string[];
+  unlockedAchievements: string[];
+  currentStreak: number;
+  lastActiveDate: string | null;
+  totalSteps: number;
+  dailyChallengesCompleted: string[];
+  totalPlayTime: number; // in minutes
 };
 
-// 2. Define what the Context provides (Added level and progress)
+// 2. Define what the Context provides
 interface UserContextType {
   user: UserData;
   setUser: React.Dispatch<React.SetStateAction<UserData>>;
   addXP: (amount: number) => void;
+  discoverAnimal: (animalId: string) => void;
+  completeQuiz: (quizId: string) => void;
+  unlockAchievement: (achievementId: string) => void;
+  addSteps: (steps: number) => void;
+  completeDailyChallenge: (challengeId: string) => void;
+  updateStreak: () => void;
   userLevel: number;
   xpProgress: number;
+  completionPercentage: number;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -26,31 +42,92 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     name: '',
     age: '',
     gender: '',
-    xp: 0, 
+    xp: 0,
     discoveredAnimals: [],
+    completedQuizzes: [],
+    unlockedAchievements: [],
+    currentStreak: 0,
+    lastActiveDate: null,
+    totalSteps: 0,
+    dailyChallengesCompleted: [],
+    totalPlayTime: 0,
   });
 
   const addXP = (amount: number) => {
     setUser(prev => ({ ...prev, xp: prev.xp + amount }));
   };
 
-  // --- NEW LOGIC FOR LEVELING ---
-  // Every 500 XP is a new level. 
-  // Math.floor(0/500) + 1 = Level 1
-  // Math.floor(500/500) + 1 = Level 2
-  const userLevel = Math.floor(user.xp / 500) + 1;
+  const discoverAnimal = (animalId: string) => {
+    setUser(prev => ({
+      ...prev,
+      discoveredAnimals: [...new Set([...prev.discoveredAnimals, animalId])],
+    }));
+  };
 
-  // This calculates the percentage for your progress bar (0.0 to 1.0)
-  const xpProgress = (user.xp % 500) / 500; 
+  const completeQuiz = (quizId: string) => {
+    setUser(prev => ({
+      ...prev,
+      completedQuizzes: [...new Set([...prev.completedQuizzes, quizId])],
+    }));
+  };
+
+  const unlockAchievement = (achievementId: string) => {
+    setUser(prev => ({
+      ...prev,
+      unlockedAchievements: [...new Set([...prev.unlockedAchievements, achievementId])],
+    }));
+  };
+
+  const addSteps = (steps: number) => {
+    setUser(prev => ({
+      ...prev,
+      totalSteps: prev.totalSteps + steps,
+      xp: prev.xp + steps * GAME_CONFIG.STEP_REWARD,
+    }));
+  };
+
+  const completeDailyChallenge = (challengeId: string) => {
+    setUser(prev => ({
+      ...prev,
+      dailyChallengesCompleted: [...new Set([...prev.dailyChallengesCompleted, challengeId])],
+      xp: prev.xp + GAME_CONFIG.DAILY_CHALLENGE_BONUS,
+    }));
+  };
+
+  const updateStreak = () => {
+    setUser(prev => {
+      const streakActive = isStreakActive(prev.lastActiveDate);
+      const newStreak = streakActive ? prev.currentStreak + 1 : 1;
+      return {
+        ...prev,
+        currentStreak: newStreak,
+        lastActiveDate: new Date().toISOString(),
+      };
+    });
+  };
+
+  const userLevel = calculateLevel(user.xp);
+  const xpProgress = calculateXpProgress(user.xp);
+  const completionPercentage =
+    (user.discoveredAnimals.length / GAME_CONFIG.TOTAL_ANIMALS) * 100;
 
   return (
-    <UserContext.Provider value={{ 
-      user, 
-      setUser, 
-      addXP, 
-      userLevel,   // Pass Level to the whole app
-      xpProgress   // Pass Progress to the whole app
-    }}>
+    <UserContext.Provider
+      value={{
+        user,
+        setUser,
+        addXP,
+        discoverAnimal,
+        completeQuiz,
+        unlockAchievement,
+        addSteps,
+        completeDailyChallenge,
+        updateStreak,
+        userLevel,
+        xpProgress,
+        completionPercentage,
+      }}
+    >
       {children}
     </UserContext.Provider>
   );

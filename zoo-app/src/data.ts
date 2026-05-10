@@ -7,49 +7,60 @@ export const COLORS = {
 };
 
 export const ANIMAL_DETAILS = {
-  'deer': {
+  'warty_pig': {
+    name: 'Visayan Warty Pig',
+    localName: 'Baboy',
+    scientific: 'Sus cebifrons',
+    status: 'CRITICALLY ENDANGERED',
+    emoji: '🐗',
+    coordinates: { latitude: 10.675312, longitude: 122.951505 },
+    description:
+      'A critically endangered pig species endemic to the Philippine island of Panay. Their distinctive warts help them identify each other.',
+    xp: 150,
+  },
+  'spotted_deer': {
     name: 'Philippine Spotted Deer',
     localName: 'Usa',
     scientific: 'Rusa alfredi',
     status: 'ENDANGERED',
     emoji: '🦌',
-    coordinates: { latitude: 10.675312, longitude: 122.951505 },
-    description: 'Endemic to the Western Visayan Islands. One of the rarest deer in the world.',
+    coordinates: { latitude: 10.675150, longitude: 122.951850 },
+    description:
+      'One of the rarest deer species in the world, endemic to the Western Visayan Islands. They are highly adaptable to different habitats.',
+    xp: 200,
   },
   'hornbill': {
-    name: 'Southern Rufous Hornbill',
+    name: 'Writhed Hornbill',
     localName: 'Kalaw',
-    scientific: 'Buceros mindanensis',
+    scientific: 'Rhyticeros waldenii',
     status: 'VULNERABLE',
-    emoji: '🦜',
-    coordinates: { latitude: 10.675150, longitude: 122.951850 },
-    description: 'Known for its loud calls that can be heard across the forest.',
-  },
-  'pikoy': {
-    name: 'Blue-naped Parrot',
-    localName: 'Pikoy',
-    scientific: 'Tanygnathus lucionensis',
-    status: 'NEAR THREATENED',
-    emoji: '🐦',
+    emoji: '🦅',
     coordinates: { latitude: 10.674980, longitude: 122.951250 },
-    description: 'Found throughout the Philippines, often in secondary forests.',
+    description:
+      'Known for its loud, distinctive calls that echo through the forest canopy. They can live up to 50 years in the wild.',
+    xp: 180,
   },
-  'kulasisi': {
-    name: 'Philippine Hanging Parrot',
-    localName: 'Colasisi / Kulasisi',
-    scientific: 'Loriculus philippensis',
-    status: 'LEAST CONCERN',
-    emoji: '🦜',
+  'dove': {
+    name: 'Negros Bleeding-heart Dove',
+    localName: 'Kus-kus',
+    scientific: 'Gallicolumba keayi',
+    status: 'CRITICALLY ENDANGERED',
+    emoji: '🕊️',
     coordinates: { latitude: 10.674750, longitude: 122.951100 },
-    description: 'A small parrot species native to the Philippines that nests in tree holes.',
+    description:
+      'This rare dove has a distinctive red patch on its chest that looks like a bleeding heart. One of the rarest dove species.',
+    xp: 190,
   },
-  'myna': {
-    name: 'Palawan Common Hill Myna',
-    localName: 'Martaniko',
-    scientific: 'Gracula religiosa',
-    status: 'LEAST CONCERN',
-    emoji: '🐦',
-    coordinates: { latitude: 10.675450, longitude: 122.951350 },
-    description: 'Highly intelligent birds famous for imitating human speech.',
-  }
-};
+  'tarsier': {
+    name: 'Visayan Tarctic Hornbill',
+    localName: 'Kalao',
+    scientific: 'Rhyticeros waldenii',
+    status: 'ENDANGERED',
+    emoji: '🦁',
+    coordinates: { latitude: 10.674500, longitude: 122.950800 },
+    description:
+      'The smallest primate species, with unique adaptations for nocturnal hunting. Can rotate their head 180 degrees.',
+    xp: 220,
+  },
+} as const;
+
